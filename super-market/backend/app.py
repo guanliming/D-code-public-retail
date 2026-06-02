@@ -4,6 +4,22 @@ from flask_jwt_extended import JWTManager
 from werkzeug.security import generate_password_hash
 from config import Config
 from models import db, User
+import sqlite3
+import os
+
+
+def migrate_db(app):
+    db_path = os.path.join(os.path.dirname(__file__), 'pos.db')
+    if not os.path.exists(db_path):
+        return
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    cursor.execute("PRAGMA table_info(users)")
+    columns = [col[1] for col in cursor.fetchall()]
+    if 'permissions' not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN permissions TEXT DEFAULT ''")
+        conn.commit()
+    conn.close()
 
 
 def create_app():
@@ -23,6 +39,8 @@ def create_app():
     app.register_blueprint(products_bp, url_prefix='/api/products')
     app.register_blueprint(stock_bp, url_prefix='/api/stock')
     app.register_blueprint(cashier_bp, url_prefix='/api/cashier')
+
+    migrate_db(app)
 
     with app.app_context():
         db.create_all()

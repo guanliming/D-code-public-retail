@@ -21,39 +21,39 @@
           <template #default="{ row }">
             <div class="expand-items">
               <el-table :data="row.items" size="small">
-                <el-table-column prop="product_name" label="商品" />
-                <el-table-column prop="barcode" label="条码" width="130" />
-                <el-table-column prop="quantity" label="数量" width="80" align="center" />
-                <el-table-column label="单价" width="90" align="right">
-                  <template #default="{ row: item }">¥{{ item.unit_price.toFixed(2) }}</template>
+                <el-table-column prop="product_name" label="商品" min-width="140" />
+                <el-table-column prop="barcode" label="条码" min-width="130" />
+                <el-table-column prop="quantity" label="数量" min-width="70" align="center" />
+                <el-table-column label="单价" min-width="85" align="right">
+                  <template #default="{ row: item }">¥{{ (item.unit_price || 0).toFixed(2) }}</template>
                 </el-table-column>
-                <el-table-column label="小计" width="100" align="right">
+                <el-table-column label="小计" min-width="90" align="right">
                   <template #default="{ row: item }">
-                    <span class="text-red">¥{{ item.subtotal.toFixed(2) }}</span>
+                    <span class="text-red">¥{{ (item.subtotal || 0).toFixed(2) }}</span>
                   </template>
                 </el-table-column>
               </el-table>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="transaction_no" label="单号" width="220" />
-        <el-table-column prop="created_at" label="时间" width="170">
+        <el-table-column prop="transaction_no" label="单号" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="created_at" label="时间" min-width="160">
           <template #default="{ row }">{{ formatTime(row.created_at) }}</template>
         </el-table-column>
-        <el-table-column label="金额" width="110" align="right">
+        <el-table-column label="金额" min-width="100" align="right">
           <template #default="{ row }">
-            <span class="amount">¥{{ row.total_amount.toFixed(2) }}</span>
+            <span class="amount">¥{{ (row.total_amount || 0).toFixed(2) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="支付方式" width="100" align="center">
+        <el-table-column label="支付方式" min-width="100" align="center">
           <template #default="{ row }">
             <el-tag size="small" :type="payMap[row.payment_method]?.type">
               {{ payMap[row.payment_method]?.label }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="cashier" label="收银员" width="100" />
-        <el-table-column label="商品数" width="80" align="center">
+        <el-table-column prop="cashier" label="收银员" min-width="90" />
+        <el-table-column label="商品数" min-width="75" align="center">
           <template #default="{ row }">{{ row.items.length }}</template>
         </el-table-column>
       </el-table>

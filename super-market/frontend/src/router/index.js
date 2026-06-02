@@ -41,6 +41,12 @@ const routes = [
         name: 'Dashboard',
         component: () => import('../views/Dashboard.vue'),
         meta: { title: '经营概况', icon: 'DataAnalysis', adminOnly: true }
+      },
+      {
+        path: 'users',
+        name: 'Users',
+        component: () => import('../views/Users.vue'),
+        meta: { title: '用户管理', icon: 'User', adminOnly: true }
       }
     ]
   }
@@ -56,7 +62,12 @@ router.beforeEach((to, from, next) => {
   if (to.path !== '/login' && !userStore.isLoggedIn) {
     next('/login')
   } else if (to.meta.adminOnly && !userStore.isAdmin) {
-    next('/cashier')
+    const permissions = userStore.user?.permissions || []
+    if (permissions.includes(to.path.replace('/', ''))) {
+      next()
+    } else {
+      next('/cashier')
+    }
   } else {
     next()
   }

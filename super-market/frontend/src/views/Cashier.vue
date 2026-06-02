@@ -25,30 +25,29 @@
           :data="cart"
           stripe
           class="cart-table"
-          height="100%"
           empty-text="购物车为空，请扫码添加商品"
         >
           <el-table-column type="index" width="45" label="#" />
-          <el-table-column prop="name" label="商品名称" min-width="140" show-overflow-tooltip />
-          <el-table-column prop="barcode" label="条码" width="120" show-overflow-tooltip />
-          <el-table-column label="单价" width="80" align="right">
-            <template #default="{ row }">¥{{ row.sell_price.toFixed(2) }}</template>
+          <el-table-column prop="name" label="商品名称" min-width="160" show-overflow-tooltip />
+          <el-table-column prop="barcode" label="条码" min-width="130" show-overflow-tooltip />
+          <el-table-column label="单价" min-width="80" align="right">
+            <template #default="{ row }">¥{{ (row.sell_price || 0).toFixed(2) }}</template>
           </el-table-column>
-          <el-table-column label="数量" width="120" align="center">
+          <el-table-column label="数量" min-width="120" align="center">
             <template #default="{ row, $index }">
               <el-input-number
                 v-model="row.quantity"
                 :min="1"
-                :max="row.stock_quantity"
+                :max="row.stock_quantity || 9999"
                 size="small"
                 controls-position="right"
                 @change="updateSubtotal($index)"
               />
             </template>
           </el-table-column>
-          <el-table-column label="小计" width="90" align="right">
+          <el-table-column label="小计" min-width="90" align="right">
             <template #default="{ row }">
-              <span class="subtotal">¥{{ row.subtotal.toFixed(2) }}</span>
+              <span class="subtotal">¥{{ (row.subtotal || 0).toFixed(2) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="" width="50" align="center">
@@ -260,9 +259,10 @@ onUnmounted(() => {
 
   .cart-area {
     flex: 1;
+    min-height: 0;
     background: #fff;
     border-radius: 12px;
-    overflow: hidden;
+    overflow: auto;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
 
     .cart-table {

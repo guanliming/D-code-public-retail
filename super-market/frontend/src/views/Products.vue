@@ -27,23 +27,23 @@
 
     <div class="page-body">
       <el-table :data="products" stripe v-loading="loading" class="product-table">
-        <el-table-column prop="barcode" label="条形码" width="140" />
+        <el-table-column prop="barcode" label="条形码" min-width="130" show-overflow-tooltip />
         <el-table-column prop="name" label="商品名称" min-width="160" show-overflow-tooltip />
-        <el-table-column prop="category" label="分类" width="100" />
-        <el-table-column label="单位换算" width="160">
+        <el-table-column prop="category" label="分类" min-width="90" />
+        <el-table-column label="单位换算" min-width="130">
           <template #default="{ row }">
             <span>1{{ row.purchase_unit }} = {{ row.conversion_rate }}{{ row.sell_unit }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="进货价" width="90" align="right">
-          <template #default="{ row }">¥{{ row.purchase_price.toFixed(2) }}</template>
+        <el-table-column label="进货价" min-width="85" align="right">
+          <template #default="{ row }">¥{{ (row.purchase_price || 0).toFixed(2) }}</template>
         </el-table-column>
-        <el-table-column label="售价" width="90" align="right">
+        <el-table-column label="售价" min-width="85" align="right">
           <template #default="{ row }">
-            <span class="price">¥{{ row.sell_price.toFixed(2) }}</span>
+            <span class="price">¥{{ (row.sell_price || 0).toFixed(2) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="库存" width="100" align="center">
+        <el-table-column label="库存" min-width="100" align="center">
           <template #default="{ row }">
             <el-tag :type="row.stock_quantity <= row.min_stock ? 'danger' : 'success'" size="small">
               {{ row.stock_quantity }} {{ row.sell_unit }}
@@ -74,7 +74,7 @@
     </div>
 
     <!-- Add/Edit Dialog -->
-    <el-dialog v-model="formVisible" :title="editingId ? '编辑商品' : '添加商品'" width="560px">
+    <el-dialog v-model="formVisible" :title="editingId ? '编辑商品' : '添加商品'" width="60%">
       <el-form :model="form" :rules="formRules" ref="formRef" label-width="85px">
         <el-row :gutter="16">
           <el-col :span="12">

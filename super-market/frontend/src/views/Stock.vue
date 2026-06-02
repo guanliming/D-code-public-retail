@@ -94,7 +94,7 @@
           </template>
         </el-table-column>
         <el-table-column label="金额" width="100" align="right">
-          <template #default="{ row }">¥{{ row.total_price.toFixed(2) }}</template>
+          <template #default="{ row }">¥{{ (row.total_price || 0).toFixed(2) }}</template>
         </el-table-column>
         <el-table-column prop="operator" label="操作人" width="90" />
         <el-table-column prop="note" label="备注" min-width="120" show-overflow-tooltip />

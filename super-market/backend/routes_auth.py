@@ -58,9 +58,13 @@ def create_user():
     password = data.get('password', '')
     role = data.get('role', 'cashier')
     display_name = data.get('display_name', '')
+    permissions = data.get('permissions', [])
 
     if not username or not password:
         return jsonify({'error': '用户名和密码不能为空'}), 400
+
+    if role not in ('admin', 'cashier'):
+        return jsonify({'error': '角色无效'}), 400
 
     if User.query.filter_by(username=username).first():
         return jsonify({'error': '用户名已存在'}), 400
@@ -69,11 +73,61 @@ def create_user():
         username=username,
         password_hash=generate_password_hash(password),
         role=role,
-        display_name=display_name or username
+        display_name=display_name or username,
+        permissions=','.join(permissions) if isinstance(permissions, list) else ''
     )
     db.session.add(user)
     db.session.commit()
     return jsonify(user.to_dict()), 201
+
+
+@auth_bp.route('/users/<int:uid>', methods=['PUT'])
+@jwt_required()
+def update_user(uid):
+    user_id = int(get_jwt_identity())
+    current_user = User.query.get(user_id)
+    if current_user.role != 'admin':
+        return jsonify({'error': '权限不足'}), 403
+
+    user = User.query.get(uid)
+    if not user:
+        return jsonify({'error': '用户不存在'}), 404
+
+    data = request.get_json()
+    if 'display_name' in data:
+        user.display_name = data['display_name']
+    if 'role' in data:
+        if data['role'] not in ('admin', 'cashier'):
+            return jsonify({'error': '角色无效'}), 400
+        user.role = data['role']
+    if 'permissions' in data:
+        perms = data['permissions']
+        user.permissions = ','.join(perms) if isinstance(perms, list) else ''
+    if 'password' in data and data['password']:
+        user.password_hash = generate_password_hash(data['password'])
+
+    db.session.commit()
+    return jsonify(user.to_dict())
+
+
+@auth_bp.route('/users/<int:uid>', methods=['DELETE'])
+@jwt_required()
+def delete_user(uid):
+    user_id = int(get_jwt_identity())
+    current_user = User.query.get(user_id)
+    if current_user.role != 'admin':
+        return jsonify({'error': '权限不足'}), 403
+
+    if uid == user_id:
+        return jsonify({'error': '不能删除自己'}), 400
+
+    user = User.query.get(uid)
+    if not user:
+        return jsonify({'error': '用户不存在'}), 404
+
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({'message': '删除成功'})
 
 
 @auth_bp.route('/change-password', methods=['POST'])

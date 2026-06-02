@@ -67,12 +67,19 @@ def checkout():
 @cashier_bp.route('/transactions', methods=['GET'])
 @jwt_required()
 def list_transactions():
+    user_id = int(get_jwt_identity())
+    current_user = User.query.get(user_id)
+
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 20, type=int)
     date_from = request.args.get('date_from')
     date_to = request.args.get('date_to')
 
     query = Transaction.query
+
+    if current_user.role != 'admin':
+        query = query.filter(Transaction.cashier_id == user_id)
+
     if date_from:
         query = query.filter(Transaction.created_at >= datetime.fromisoformat(date_from))
     if date_to:
